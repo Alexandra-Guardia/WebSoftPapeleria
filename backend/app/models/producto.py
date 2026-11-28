@@ -9,6 +9,7 @@ from app.db.database import Base
 if TYPE_CHECKING:
     from app.models.categoria import Categoria
     from app.models.detalle_venta import DetalleVenta
+    from app.models.detalle_entrada import DetalleEntrada
 
 
 class Producto(Base):
@@ -25,3 +26,4 @@ class Producto(Base):
 
     categoria: Mapped[Optional["Categoria"]] = relationship(back_populates="productos")
     detalles_venta: Mapped[list["DetalleVenta"]] = relationship(back_populates="producto")
+    detalles_Entrada: Mapped[list["DetalleEntrada"]] = relationship(back_populates="producto") 
