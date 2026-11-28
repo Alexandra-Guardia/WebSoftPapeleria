@@ -1,8 +1,13 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import BigInteger, Enum, String
 from sqlalchemy.dialects.mysql import SET
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import Base
+
+if TYPE_CHECKING:
+    from app.models.historial import Historial
 
 class Usuario(Base):
     __tablename__ = "tbl_usuarios"
@@ -15,3 +20,5 @@ class Usuario(Base):
     sesion: Mapped[str] = mapped_column(String(100))
     rol: Mapped[str] = mapped_column(Enum("administrador", "vendedor"))
     privilegios: Mapped[set[str]] = mapped_column(SET("productos", "ventas", "reportes", "entrada_gastos"), server_default="",)
+
+    historial: Mapped[list["Historial"]] = relationship(back_populates="usuario")
