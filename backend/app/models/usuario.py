@@ -9,6 +9,7 @@ from app.db.database import Base
 if TYPE_CHECKING:
     from app.models.historial import Historial
     from app.models.venta import Venta
+    from app.models.gasto import Gasto
 
 class Usuario(Base):
     __tablename__ = "tbl_usuarios"
@@ -24,3 +25,4 @@ class Usuario(Base):
 
     historial: Mapped[list["Historial"]] = relationship(back_populates="usuario")
     ventas: Mapped[list["Venta"]] = relationship(back_populates="usuario")
+    gastos: Mapped[list["Gasto"]] = relationship(back_populates="usuario")
