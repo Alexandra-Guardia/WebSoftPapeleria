@@ -8,6 +8,7 @@ from app.db.database import Base
 
 if TYPE_CHECKING:
     from app.models.historial import Historial
+    from app.models.venta import Venta
 
 class Usuario(Base):
     __tablename__ = "tbl_usuarios"
@@ -22,3 +23,4 @@ class Usuario(Base):
     privilegios: Mapped[set[str]] = mapped_column(SET("productos", "ventas", "reportes", "entrada_gastos"), server_default="",)
 
     historial: Mapped[list["Historial"]] = relationship(back_populates="usuario")
+    ventas: Mapped[list["Venta"]] = relationship(back_populates="usuario")
