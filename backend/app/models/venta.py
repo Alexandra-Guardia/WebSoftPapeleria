@@ -9,6 +9,7 @@ from app.db.database import Base
 
 if TYPE_CHECKING:
     from app.models.usuario import Usuario
+    from app.models.detalle_venta import DetalleVenta
 
 class Venta(Base):
     __tablename__ = "tbl_venta"
@@ -20,3 +21,4 @@ class Venta(Base):
     id_usuario: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("tbl_usuarios.id_usuario"))
 
     usuario: Mapped[Optional["Usuario"]] = relationship(back_populates="ventas")
+    detalles: Mapped[list["DetalleVenta"]] = relationship(back_populates="venta")

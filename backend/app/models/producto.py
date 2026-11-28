@@ -8,6 +8,7 @@ from app.db.database import Base
 
 if TYPE_CHECKING:
     from app.models.categoria import Categoria
+    from app.models.detalle_venta import DetalleVenta
 
 
 class Producto(Base):
@@ -23,3 +24,4 @@ class Producto(Base):
     id_cat: Mapped[int | None] = mapped_column(ForeignKey("tbl_categorias.id_cat"))
 
     categoria: Mapped[Optional["Categoria"]] = relationship(back_populates="productos")
+    detalles_venta: Mapped[list["DetalleVenta"]] = relationship(back_populates="producto")
