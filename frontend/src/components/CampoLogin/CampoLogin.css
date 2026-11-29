@@ -35,3 +35,22 @@
   font-weight: bold;
   color: var(--azul);
 }
+
+.campo-login__input::-ms-reveal {
+  display: none;
+}
+
+.campo-login__ojo {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  color: var(--verde);
+  cursor: pointer;
+}
+
+.campo-login__ojo:hover {
+  color: var(--azul);
+}
