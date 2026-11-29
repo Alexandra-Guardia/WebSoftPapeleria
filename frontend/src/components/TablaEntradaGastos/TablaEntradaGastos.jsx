@@ -1,4 +1,5 @@
 import BotonAccion from "../BotonAccion";
+import Etiqueta from "../Etiqueta";
 import "./TablaEntradaGastos.css";
 
 export default function TablaEntradaGastos({
@@ -35,7 +36,12 @@ export default function TablaEntradaGastos({
               <td>{registro.concepto}</td>
               <td className="tabla-entradas-gastos__importe">$ {registro.importe}</td>
               <td>{registro.registro}</td>
-              <td>{registro.estado}</td>
+              <td>
+                <Etiqueta
+                  texto={registro.estado}
+                  variante={anulado ? "gris" : "verde"}
+                />
+              </td>
               <td>
                 {anulado ? (
                   "—"

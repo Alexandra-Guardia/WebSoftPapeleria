@@ -10,26 +10,40 @@ const COMPRA = "Compra de mercancía";
 const GASTO = "Gasto general";
 const FECHA_HORA_VALIDA = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const FECHA_HORA_MINIMA = "2000-01-01T00:00";
-const CONCEPTO_VALIDO = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .,#()/-]+$/;
+const CONCEPTO_VALIDO = /^(?=.*[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9])[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .,#()/-]+$/;
 const ENTERO_VALIDO = /^[1-9]\d*$/;
 const IMPORTE_VALIDO = /^(0|[1-9]\d*)(\.\d{1,2})?$/;
 const MAX_CANTIDAD = 999999;
 const MAX_IMPORTE = 99999999.99;
 const MAX_CONCEPTO = 200;
+const BUSQUEDA_VALIDA = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .-]+$/;
+const MAX_BUSQUEDA = 50;
 
 const ahora = () => new Date().toLocaleString("sv-SE").slice(0, 16).replace(" ", "T");
 
 export default function FormularioEntradaGasto({
+  registro,
   productosDisponibles = [],
   onGuardar = () => {},
   onCancelar = () => {},
 }) {
-  const [fechaHora, setFechaHora] = useState(ahora());
-  const [tipo, setTipo] = useState(COMPRA);
+  const [fechaHora, setFechaHora] = useState(
+    registro ? registro.fechaHora.replace(" ", "T") : ahora()
+  );
+  const [tipo, setTipo] = useState(registro ? registro.tipo : COMPRA);
   const [busqueda, setBusqueda] = useState("");
-  const [productosCompra, setProductosCompra] = useState([]);
-  const [concepto, setConcepto] = useState("");
-  const [importe, setImporte] = useState("");
+  const [productosCompra, setProductosCompra] = useState(
+    registro?.productos
+      ? registro.productos.map((item) => ({
+          ...productosDisponibles.find((producto) => producto.id === item.id),
+          cantidad: String(item.cantidad),
+          costo: String(item.costo),
+          precioNuevo: String(item.precioNuevo),
+        }))
+      : []
+  );
+  const [concepto, setConcepto] = useState(registro ? registro.concepto : "");
+  const [importe, setImporte] = useState(registro ? String(registro.importe) : "");
   const [error, setError] = useState("");
 
   const esCompra = tipo === COMPRA;
@@ -46,10 +60,14 @@ export default function FormularioEntradaGasto({
   };
 
   const agregarProducto = () => {
-    const texto = busqueda.trim().toLowerCase();
+    const texto = busqueda.trim().replace(/\s+/g, " ").toLowerCase();
 
     if (!texto) {
       setError("Escribe el nombre del producto.");
+      return;
+    }
+    if (texto.length > MAX_BUSQUEDA || !BUSQUEDA_VALIDA.test(texto)) {
+      setError("La búsqueda solo puede tener letras, números, espacios, punto y guion (máx. 50).");
       return;
     }
 
@@ -177,7 +195,7 @@ export default function FormularioEntradaGasto({
       conceptoGasto.length > MAX_CONCEPTO ||
       !CONCEPTO_VALIDO.test(conceptoGasto)
     ) {
-      setError("El concepto debe tener de 3 a 200 caracteres, solo letras, números y . , # ( ) / -");
+      setError("El concepto debe tener de 3 a 200 caracteres, con letras o números y solo . , # ( ) / -");
       return;
     }
     if (!IMPORTE_VALIDO.test(importe) || Number(importe) <= 0) {
@@ -203,7 +221,7 @@ export default function FormularioEntradaGasto({
       <div className="formulario-entrada-gasto__datos">
         <label className="formulario-entrada-gasto__campo">
           Folio
-          <input value="Se asigna al guardar" readOnly />
+          <input value={registro ? registro.folio : "Se asigna al guardar"} readOnly />
         </label>
         <label className="formulario-entrada-gasto__campo">
           Fecha y hora
@@ -216,19 +234,20 @@ export default function FormularioEntradaGasto({
           />
         </label>
       </div>
-
-      <div className="formulario-entrada-gasto__tipo">
-        <BotonAccion
-          texto={COMPRA}
-          variante={esCompra ? "azul" : "turquesa"}
-          onClick={() => cambiarTipo(COMPRA)}
-        />
-        <BotonAccion
-          texto={GASTO}
-          variante={esCompra ? "turquesa" : "azul"}
-          onClick={() => cambiarTipo(GASTO)}
-        />
-      </div>
+      {!registro && (
+        <div className="formulario-entrada-gasto__tipo">
+          <BotonAccion
+            texto={COMPRA}
+            variante={esCompra ? "azul" : "turquesa"}
+            onClick={() => cambiarTipo(COMPRA)}
+          />
+          <BotonAccion
+            texto={GASTO}
+            variante={esCompra ? "turquesa" : "azul"}
+            onClick={() => cambiarTipo(GASTO)}
+          />
+        </div>
+      )}
 
       {esCompra ? (
         <>

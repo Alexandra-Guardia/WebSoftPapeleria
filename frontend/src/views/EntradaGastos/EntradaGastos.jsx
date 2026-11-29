@@ -12,7 +12,7 @@ const FILTROS = ["Todos", COMPRA, "Gasto general"];
 
 /*son ejemplos, es para ver si funcionaba*/
 const registrosIniciales = [
-  { folio: "E-0006", fechaHora: "2026-11-23 10:30", tipo: COMPRA, concepto: "Cuaderno profesional, Lápiz HB", importe: 1850, registro: "Admin", estado: "Activo" },
+  { folio: "E-0006", fechaHora: "2026-11-23 10:30", tipo: COMPRA, concepto: "Cuaderno profesional, Lápiz HB", importe: 1850, registro: "Admin", estado: "Activo", productos: [{ id: 1, cantidad: 30, costo: 40, precioNuevo: 55 }, { id: 2, cantidad: 13, costo: 50, precioNuevo: 60 }] },
   { folio: "G-0005", fechaHora: "2026-11-20 16:05", tipo: "Gasto general", concepto: "Pago de luz", importe: 640, registro: "Admin", estado: "Activo" },
   { folio: "G-0004", fechaHora: "2026-11-15 09:12", tipo: "Gasto general", concepto: "Pago de internet", importe: 499, registro: "Vendedor", estado: "Activo" },
   { folio: "G-0003", fechaHora: "2026-11-10 13:40", tipo: "Gasto general", concepto: "Pago duplicado de agua", importe: 200, registro: "Admin", estado: "Anulado" },
@@ -27,6 +27,7 @@ const productosEjemplo = [
 export default function EntradaGastos() {
   const [registros, setRegistros] = useState(registrosIniciales);
   const [modalAbierto, setModalAbierto] = useState(false);
+  const [registroEditando, setRegistroEditando] = useState(null);
   const [filtro, setFiltro] = useState("Todos");
 
   const registrosVisibles =
@@ -44,12 +45,45 @@ export default function EntradaGastos() {
   const anularRegistro = (folio) => {
     setRegistros(
       registros.map((registro) =>
-        registro.folio === folio ? { ...registro, estado: "Anulado" } : registro
+      registro.folio === folio ? { ...registro, estado: "Anulado" } : registro
       )
     );
   };
 
+  const abrirAgregar = () => {
+    setRegistroEditando(null);
+    setModalAbierto(true);
+  };
+
+  const abrirEditar = (folio) => {
+    setRegistroEditando(registros.find((registro) => registro.folio === folio));
+    setModalAbierto(true);
+  };
+
+  const cerrarModal = () => {
+    setModalAbierto(false);
+    setRegistroEditando(null);
+  };
+
   const guardarRegistro = (datos) => {
+    if (registroEditando) {
+      setRegistros(
+        registros.map((registro) =>
+          registro.folio === registroEditando.folio
+            ? {
+                ...registro,
+                fechaHora: datos.fechaHora.replace("T", " "),
+                concepto: datos.concepto,
+                importe: datos.importe,
+                productos: datos.productos,
+              }
+            : registro
+        )
+      );
+      cerrarModal();
+      return;
+    }
+
     const numero =
       registros.reduce((max, r) => Math.max(max, Number(r.folio.slice(2))), 0) + 1;
     const prefijo = datos.tipo === COMPRA ? "E" : "G";
@@ -61,12 +95,13 @@ export default function EntradaGastos() {
         tipo: datos.tipo,
         concepto: datos.concepto,
         importe: datos.importe,
+        productos: datos.productos,
         registro: "Admin",
         estado: "Activo",
       },
       ...registros,
     ]);
-    setModalAbierto(false);
+    cerrarModal();
   };
 
   return (
@@ -86,18 +121,26 @@ export default function EntradaGastos() {
         <BotonAccion
           texto="Agregar registro"
           variante="verde"
-          onClick={() => setModalAbierto(true)}
+          onClick={abrirAgregar}
         />
       </div>
-      <TablaEntradaGastos registros={registrosVisibles} onAnular={anularRegistro} />
+      <TablaEntradaGastos
+        registros={registrosVisibles}
+        onEditar={abrirEditar}
+        onAnular={anularRegistro}
+      />
       <TotalVenta etiqueta="Total mostrado" monto={totalMostrado} destacado />
       <p className="entrada-gastos__nota">No incluye registros anulados</p>
       {modalAbierto && (
-        <Modal titulo="Agregar registro" onCerrar={() => setModalAbierto(false)}>
+        <Modal
+          titulo={registroEditando ? "Editar registro" : "Agregar registro"}
+          onCerrar={cerrarModal}
+        >
           <FormularioEntradaGasto
+            registro={registroEditando}
             productosDisponibles={productosEjemplo}
             onGuardar={guardarRegistro}
-            onCancelar={() => setModalAbierto(false)}
+            onCancelar={cerrarModal}
           />
         </Modal>
       )}
