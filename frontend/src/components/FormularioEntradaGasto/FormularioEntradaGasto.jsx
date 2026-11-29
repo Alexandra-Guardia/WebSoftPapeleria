@@ -16,10 +16,21 @@ const IMPORTE_VALIDO = /^(0|[1-9]\d*)(\.\d{1,2})?$/;
 const MAX_CANTIDAD = 999999;
 const MAX_IMPORTE = 99999999.99;
 const MAX_CONCEPTO = 200;
-const BUSQUEDA_VALIDA = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .-]+$/;
-const MAX_BUSQUEDA = 50;
+const BUSQUEDA_VALIDA = /^[^\p{C}]+$/u;
+const MAX_BUSQUEDA = 100;
 
 const ahora = () => new Date().toLocaleString("sv-SE").slice(0, 16).replace(" ", "T");
+
+const armarConcepto = (nombres) => {
+  const completo = nombres.join(", ");
+  if (completo.length <= MAX_CONCEPTO) return completo;
+
+  for (let visibles = nombres.length - 1; visibles >= 1; visibles--) {
+    const texto = `${nombres.slice(0, visibles).join(", ")} y ${nombres.length - visibles} más`;
+    if (texto.length <= MAX_CONCEPTO) return texto;
+  }
+  return completo.slice(0, MAX_CONCEPTO);
+};
 
 export default function FormularioEntradaGasto({
   registro,
@@ -47,7 +58,7 @@ export default function FormularioEntradaGasto({
   const [error, setError] = useState("");
 
   const esCompra = tipo === COMPRA;
-  const conceptoCompra = productosCompra.map((producto) => producto.nombre).join(", ");
+  const conceptoCompra = armarConcepto(productosCompra.map((producto) => producto.nombre));
   const totalCompra = Number(
     productosCompra
       .reduce((suma, producto) => suma + Number(producto.cantidad) * Number(producto.costo), 0)
@@ -67,7 +78,7 @@ export default function FormularioEntradaGasto({
       return;
     }
     if (texto.length > MAX_BUSQUEDA || !BUSQUEDA_VALIDA.test(texto)) {
-      setError("La búsqueda solo puede tener letras, números, espacios, punto y guion (máx. 50).");
+      setError("La búsqueda no puede tener más de 100 caracteres ni caracteres de control.");
       return;
     }
 
@@ -160,10 +171,6 @@ export default function FormularioEntradaGasto({
         }
       }
 
-      if (conceptoCompra.length > MAX_CONCEPTO) {
-        setError("El concepto no puede pasar de 200 caracteres. Quita productos.");
-        return;
-      }
       if (totalCompra > MAX_IMPORTE) {
         setError("El importe total no puede ser mayor a 99999999.99.");
         return;

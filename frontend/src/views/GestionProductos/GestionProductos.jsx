@@ -8,7 +8,8 @@ import BarraBusqueda from "../../components/BarraBusqueda";
 import DatoResumen from "../../components/DatoResumen";
 import Aviso from "../../components/Aviso";
 
-const BUSQUEDA_VALIDA = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .-]+$/;
+const BUSQUEDA_VALIDA = /^[^\p{C}]+$/u;
+const MAX_BUSQUEDA = 100;
 
 //info temporal mis amiguitos zentrixeros
 const productosIniciales = [
@@ -36,9 +37,9 @@ export default function GestionProductos() {
   const buscarProducto = () => {
     const texto = busqueda.trim().replace(/\s+/g, " ");
 
-    if (texto && !BUSQUEDA_VALIDA.test(texto)) {
+    if (texto && (texto.length > MAX_BUSQUEDA || !BUSQUEDA_VALIDA.test(texto))) {
       setAviso({
-        mensaje: "La búsqueda solo puede tener letras, números, espacios, punto y guion",
+        mensaje: "La búsqueda no puede tener más de 100 caracteres ni caracteres de control",
         tipo: "error",
       });
       return;
