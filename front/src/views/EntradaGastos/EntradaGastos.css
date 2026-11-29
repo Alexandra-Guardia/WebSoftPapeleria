@@ -10,3 +10,11 @@
   display: flex;
   gap: 8px;
 }
+
+.entrada-gastos__nota {
+  width: 88%;
+  margin: 0 auto;
+  text-align: right;
+  font-size: 11px;
+  color: #555;
+}
