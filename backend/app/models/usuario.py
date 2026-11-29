@@ -18,8 +18,8 @@ class Usuario(Base):
     telefono: Mapped[str] = mapped_column(String(20), unique=True)
     nombre: Mapped[str] = mapped_column(String(100))
     pass_hash: Mapped[str] = mapped_column(String(255))
-    estado: Mapped[str] = mapped_column(String(20), server_default="activo")
-    sesion: Mapped[str] = mapped_column(String(100))
+    estado: Mapped[str] = mapped_column(Enum("activo", "inactivo"), server_default="activo")
+    sesion: Mapped[str | None] = mapped_column(String(100))
     rol: Mapped[str] = mapped_column(Enum("administrador", "vendedor"))
     privilegios: Mapped[set[str]] = mapped_column(SET("productos", "ventas", "reportes", "entrada_gastos"), server_default="",)
 
