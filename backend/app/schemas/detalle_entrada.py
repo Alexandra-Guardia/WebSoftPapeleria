@@ -7,8 +7,8 @@ INT_MAX = 2147483647
 #Formatos
 Cantidad = Annotated[int, Field(gt=0, le=INT_MAX)]
 CostoU = Annotated[Decimal, Field(gt = 0, max_digits=10, decimal_places=2)]
-IdGasto = Annotated[int, Field(gt=0)]
-IdProducto = Annotated[int, Field(gt=0)]
+IdGasto = Annotated[int, Field(gt=0, le=INT_MAX)]
+IdProducto = Annotated[int, Field(gt=0, le=INT_MAX)]
 
 class DetalleEntradaBase(BaseModel):
     cantidad: Cantidad
