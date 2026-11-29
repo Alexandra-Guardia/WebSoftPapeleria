@@ -63,6 +63,7 @@ export default function FormularioLogin({ onIngresar = () => {} }) {
         icono={FaLock}
         nombre="contrasena"
         tipo="password"
+        mostrable
         valor={datos.contrasena}
         placeholder="Contraseña"
         maxLength={20}

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import "./CampoLogin.css";
 
 export default function CampoLogin({
@@ -9,9 +11,12 @@ export default function CampoLogin({
   prefijo,
   maxLength,
   autoComplete,
+  mostrable = false,
   onCambio,
 }) {
+  const [visible, setVisible] = useState(false);
   const Icono = icono;
+  const IconoOjo = visible ? FaEyeSlash : FaEye;
 
   return (
     <label className="campo-login">
@@ -19,7 +24,7 @@ export default function CampoLogin({
       <input
         className="campo-login__input"
         name={nombre}
-        type={tipo}
+        type={mostrable && visible ? "text" : tipo}
         placeholder={placeholder}
         aria-label={placeholder}
         maxLength={maxLength}
@@ -28,6 +33,16 @@ export default function CampoLogin({
         onChange={onCambio}
       />
       {prefijo && <span className="campo-login__prefijo">{prefijo}</span>}
+      {mostrable && (
+        <button
+          type="button"
+          className="campo-login__ojo"
+          aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
+          onClick={() => setVisible(!visible)}
+        >
+          <IconoOjo />
+        </button>
+      )}
     </label>
   );
 }
