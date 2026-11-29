@@ -43,3 +43,16 @@
   max-height: 90vh;
   overflow-y: auto;
 }
+
+.formulario-entrada-gasto__nota {
+  margin: 0;
+  font-size: 11px;
+  color: #555;
+}
+
+.formulario-entrada-gasto__error {
+  margin: 0;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--peligro);
+}

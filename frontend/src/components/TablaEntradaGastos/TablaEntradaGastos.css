@@ -13,3 +13,11 @@
   justify-content: center;
   gap: 8px;
 }
+
+.tabla-entradas-gastos__fila--anulada {
+  color: #888;
+}
+
+.tabla-entradas-gastos__fila--anulada .tabla-entradas-gastos__importe {
+  text-decoration: line-through;
+}
