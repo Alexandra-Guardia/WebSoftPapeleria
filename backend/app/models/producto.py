@@ -26,4 +26,4 @@ class Producto(Base):
 
     categoria: Mapped[Optional["Categoria"]] = relationship(back_populates="productos")
     detalles_venta: Mapped[list["DetalleVenta"]] = relationship(back_populates="producto")
-    detalles_Entrada: Mapped[list["DetalleEntrada"]] = relationship(back_populates="producto") 
+    detalles_entrada: Mapped[list["DetalleEntrada"]] = relationship(back_populates="producto") 

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.database import Base
 
 if TYPE_CHECKING:
-    from app.db.database import Producto
+    from app.models.producto import Producto
 
 class Categoria(Base):
     __tablename__ = "tbl_categorias"

@@ -20,4 +20,4 @@ class DetalleEntrada(Base):
     id_producto: Mapped[int | None] = mapped_column(ForeignKey("tbl_producto.id_producto"))
 
     gasto: Mapped[Optional["Gasto"]] = relationship(back_populates="detalles")
-    producto: Mapped[Optional["Producto"]] = relationship(back_populates="detalles_Entrada") 
+    producto: Mapped[Optional["Producto"]] = relationship(back_populates="detalles_entrada") 
