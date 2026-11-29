@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 #Tipos reutilizables: se definen una vez y se usan en Create, Update y Out
 Estado = Literal["activo", "inactivo"]
 Codigo = Annotated[
-    str, Field(min_length=1, max_length=20, pattern=r"^[A-Za-z0-9._-]+$")
+    str, Field(min_length=1, max_length=20, pattern=r"^[A-Z]{3}\d{2}-\d{5}$")
 ]
 Nombre = Annotated[str, Field(min_length=1, max_length=100)]
 Precio = Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=2)]
