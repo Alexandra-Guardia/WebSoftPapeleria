@@ -1,0 +1,28 @@
+from typing import TYPE_CHECKING
+
+from sqlalchemy import BigInteger, Enum, String
+from sqlalchemy.dialects.mysql import SET
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.database import Base
+
+if TYPE_CHECKING:
+    from app.models.historial import Historial
+    from app.models.venta import Venta
+    from app.models.gasto import Gasto
+
+class Usuario(Base):
+    __tablename__ = "tbl_usuarios"
+
+    id_usuario: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    telefono: Mapped[str] = mapped_column(String(20), unique=True)
+    nombre: Mapped[str] = mapped_column(String(100))
+    pass_hash: Mapped[str] = mapped_column(String(255))
+    estado: Mapped[str] = mapped_column(Enum("activo", "inactivo"), server_default="activo")
+    sesion: Mapped[str | None] = mapped_column(String(100))
+    rol: Mapped[str] = mapped_column(Enum("administrador", "vendedor"))
+    privilegios: Mapped[set[str]] = mapped_column(SET("productos", "ventas", "reportes", "entrada_gastos"), server_default="",)
+
+    historial: Mapped[list["Historial"]] = relationship(back_populates="usuario")
+    ventas: Mapped[list["Venta"]] = relationship(back_populates="usuario")
+    gastos: Mapped[list["Gasto"]] = relationship(back_populates="usuario")
