@@ -5,7 +5,7 @@ export default function TablaReporte({ ventas }) {
     <table className="tabla tabla-reporte">
       <thead>
         <tr>
-          <th>ID VENTA</th>
+          <th>CÓDIGO</th>
           <th>PRODUCTOS VENDIDOS</th>
           <th>TOTAL VENDIDO</th>
           <th>FECHA</th>
@@ -13,8 +13,8 @@ export default function TablaReporte({ ventas }) {
       </thead>
       <tbody>
         {ventas.map((venta) => (
-          <tr key={venta.id}>
-            <td>{venta.id}</td>
+          <tr key={venta.codigo}>
+            <td>{venta.codigo}</td>
             <td>{venta.productos}</td>
             <td>$ {venta.total}</td>
             <td>{venta.fecha}</td>
