@@ -8,14 +8,15 @@ const PRECIO_VALIDO = /^\d+(\.\d{1,2})?$/;
 const MAX_CANTIDAD = 999999;
 const MAX_PRECIO = 99999999.99;
 
-const vacio = { codigo: "", nombre: "", cantidad: "", cantidadMinima: "", precio: "" };
+const vacio = { codigo: "", nombre: "", categoria: "", cantidad: "", cantidadMinima: "", precio: "" };
 
-export default function FormularioProducto({ producto, onGuardar, onCancelar }) {
+export default function FormularioProducto({ producto, categorias = [], onGuardar, onCancelar }) {
   const [datos, setDatos] = useState(
     producto
       ? {
           codigo: producto.codigo,
           nombre: producto.nombre,
+          categoria: producto.categoria,
           cantidad: String(producto.cantidad),
           cantidadMinima: String(producto.cantidadMinima),
           precio: String(producto.precio),
@@ -48,6 +49,11 @@ export default function FormularioProducto({ producto, onGuardar, onCancelar }) 
       return;
     }
 
+    if (!categorias.includes(datos.categoria)) {
+      setError("Elige una categoría de la lista.");
+      return;
+    }
+
     const cantidad = Number(datos.cantidad);
     if (!ENTERO_VALIDO.test(datos.cantidad) || cantidad > MAX_CANTIDAD) {
       setError("La cantidad debe ser un número entero entre 0 y 999999.");
@@ -73,7 +79,7 @@ export default function FormularioProducto({ producto, onGuardar, onCancelar }) 
       return;
     }
 
-    onGuardar({ codigo, nombre, cantidad, cantidadMinima, precio });
+    onGuardar({ codigo, nombre, categoria: datos.categoria, cantidad, cantidadMinima, precio });
   };
 
   return (
@@ -85,6 +91,17 @@ export default function FormularioProducto({ producto, onGuardar, onCancelar }) 
       <label>
         Nombre
         <input name="nombre" value={datos.nombre} onChange={cambiar} maxLength={100} disabled={Boolean(producto)}/>
+      </label>
+      <label>
+        Categoría
+        <select name="categoria" value={datos.categoria} onChange={cambiar}>
+          <option value="">Elige una categoría</option>
+          {categorias.map((categoria) => (
+            <option key={categoria} value={categoria}>
+              {categoria}
+            </option>
+          ))}
+        </select>
       </label>
       <label>
         Cantidad

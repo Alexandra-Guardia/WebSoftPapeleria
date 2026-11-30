@@ -11,7 +11,7 @@ export default function TablaUsuarios({
     <table className="tabla tabla-usuarios">
       <thead>
         <tr>
-          <th>ID</th>
+          <th className="columna-id">ID</th>
           <th>NOMBRE</th>
           <th>TELÉFONO (ACCESO)</th>
           <th>ROL</th>
@@ -23,7 +23,7 @@ export default function TablaUsuarios({
       <tbody>
         {usuarios.map((usuario) => (
           <tr key={usuario.id}>
-            <td>{usuario.id}</td>
+            <td className="columna-id">{usuario.id}</td>
             <td>{usuario.nombre}</td>
             <td>{usuario.telefono}</td>
             <td>{usuario.rol}</td>

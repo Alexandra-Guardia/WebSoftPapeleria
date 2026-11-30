@@ -30,10 +30,10 @@ const siguienteCodigo = (registros, tipo) => {
 
 /*son ejemplos, es para ver si funcionaba*/
 const registrosIniciales = [
-  { codigo: "E-0006", fechaHora: "2026-11-23 10:30", tipo: COMPRA, concepto: "Cuaderno profesional, Lápiz HB", importe: 1850, registro: "Admin", estado: "Activo", productos: [{ id: 1, cantidad: 30, costo: 40, precioNuevo: 55 }, { id: 2, cantidad: 13, costo: 50, precioNuevo: 60 }] },
-  { codigo: "GAS-0000000000000005", fechaHora: "2026-11-20 16:05", tipo: "Gasto general", concepto: "Pago de luz", importe: 640, registro: "Admin", estado: "Activo" },
-  { codigo: "GAS-0000000000000004", fechaHora: "2026-11-15 09:12", tipo: "Gasto general", concepto: "Pago de internet", importe: 499, registro: "Vendedor", estado: "Activo" },
-  { codigo: "GAS-0000000000000003", fechaHora: "2026-11-10 13:40", tipo: "Gasto general", concepto: "Pago duplicado de agua", importe: 200, registro: "Admin", estado: "Anulado" },
+  { id: 1, codigo: "E-0006", fechaHora: "2026-11-23 10:30", tipo: COMPRA, concepto: "Cuaderno profesional, Lápiz HB", importe: 1850, registro: "Admin", estado: "Activo", productos: [{ id: 1, cantidad: 30, costo: 40, precioNuevo: 55 }, { id: 2, cantidad: 13, costo: 50, precioNuevo: 60 }] },
+  { id: 2, codigo: "GAS-0000000000000005", fechaHora: "2026-11-20 16:05", tipo: "Gasto general", concepto: "Pago de luz", importe: 640, registro: "Admin", estado: "Activo" },
+  { id: 3, codigo: "GAS-0000000000000004", fechaHora: "2026-11-15 09:12", tipo: "Gasto general", concepto: "Pago de internet", importe: 499, registro: "Vendedor", estado: "Activo" },
+  { id: 4, codigo: "GAS-0000000000000003", fechaHora: "2026-11-10 13:40", tipo: "Gasto general", concepto: "Pago duplicado de agua", importe: 200, registro: "Admin", estado: "Anulado" },
 ];
 
 const productosEjemplo = [
@@ -104,6 +104,7 @@ export default function EntradaGastos() {
 
     setRegistros([
       {
+        id: Math.max(0, ...registros.map((registro) => registro.id)) + 1,
         codigo: siguienteCodigo(registros, datos.tipo),
         fechaHora: datos.fechaHora.replace("T", " "),
         tipo: datos.tipo,

@@ -7,16 +7,21 @@ import FormularioProducto from "../../components/FormularioProducto";
 import BarraBusqueda from "../../components/BarraBusqueda";
 import DatoResumen from "../../components/DatoResumen";
 import Aviso from "../../components/Aviso";
+import FormularioCategoria from "../../components/FormularioCategoria";
+import "./GestionProductos.css";
 
 const BUSQUEDA_VALIDA = /^[^\p{C}]+$/u;
 const MAX_BUSQUEDA = 100;
 
+const sinAcentos = (texto) =>
+  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 //info temporal mis amiguitos zentrixeros
 const productosIniciales = [
-  { id: 1, codigo: "CUA01-00001", nombre: "Cuaderno A5", cantidad: 10, cantidadMinima: 5, precio: 5.0, activo: true },
-  { id: 2, codigo: "LAP01-00001", nombre: "Lapicero Azul", cantidad: 25, cantidadMinima: 5, precio: 1.5, activo: true },
-  { id: 3, codigo: "MAR01-00001", nombre: "Marcador Permanente", cantidad: 15, cantidadMinima: 5, precio: 2.75, activo: true },
-  { id: 4, codigo: "REG01-00001", nombre: "Regla 30 cm", cantidad: 3, cantidadMinima: 5, precio: 3.0, activo: true },
+  { id: 1, codigo: "CUA01-00001", nombre: "Cuaderno A5", categoria: "Libreta", cantidad: 10, cantidadMinima: 5, precio: 5.0, activo: true },
+  { id: 2, codigo: "LAP01-00001", nombre: "Lapicero Azul", categoria: "Lapicero", cantidad: 25, cantidadMinima: 5, precio: 1.5, activo: true },
+  { id: 3, codigo: "MAR01-00001", nombre: "Marcador Permanente", categoria: "Plumones", cantidad: 15, cantidadMinima: 5, precio: 2.75, activo: true },
+  { id: 4, codigo: "REG01-00001", nombre: "Regla 30 cm", categoria: "Medidas", cantidad: 3, cantidadMinima: 5, precio: 3.0, activo: true },
 ];
 
 export default function GestionProductos() {
@@ -26,6 +31,8 @@ export default function GestionProductos() {
   const [busqueda, setBusqueda] = useState("");
   const [terminoBusqueda, setTerminoBusqueda] = useState("");
   const [aviso, setAviso] = useState({ mensaje: "", tipo: "error" });
+  const [categorias, setCategorias] = useState(["Libreta", "Lapicero", "Plumones", "Medidas"]);
+  const [modalCategoriaAbierto, setModalCategoriaAbierto] = useState(false);
   const productosActivos = productos.filter((producto) => producto.activo);
 
   const productosVisibles = productosActivos.filter(
@@ -89,6 +96,17 @@ export default function GestionProductos() {
     cerrarModal();
   };
 
+  const guardarCategoria = (nombre) => {
+    const repetida = categorias.some(
+      (categoria) => sinAcentos(categoria) === sinAcentos(nombre)
+    );
+    if (repetida) return "Esa categoría ya existe.";
+
+    setCategorias([...categorias, nombre]);
+    setModalCategoriaAbierto(false);
+    setAviso({ mensaje: "Categoría agregada correctamente.", tipo: "exito" });
+  };
+
   return (
     <>
       <Aviso
@@ -97,11 +115,18 @@ export default function GestionProductos() {
         onCerrar={() => setAviso({ mensaje: "", tipo: "error" })}
       />
       <EncabezadoPagina titulo="Gestión de productos" />
-      <BotonAccion
-        texto="Agregar producto"
-        variante="turquesa"
-        onClick={abrirAgregar}
-      />
+      <div className="gestion-productos__acciones">
+        <BotonAccion
+          texto="Agregar producto"
+          variante="turquesa"
+          onClick={abrirAgregar}
+        />
+        <BotonAccion
+          texto="Agregar categoría"
+          variante="azul"
+          onClick={() => setModalCategoriaAbierto(true)}
+        />
+      </div>
       <BarraBusqueda
         valor={busqueda}
         placeholder="Buscar por nombre o código"
@@ -122,8 +147,21 @@ export default function GestionProductos() {
         >
           <FormularioProducto
             producto={productoEditando}
+            categorias={categorias}
             onGuardar={guardarProducto}
             onCancelar={cerrarModal}
+          />
+        </Modal>
+      )}
+
+      {modalCategoriaAbierto && (
+        <Modal
+          titulo="Agregar categoría"
+          onCerrar={() => setModalCategoriaAbierto(false)}
+        >
+          <FormularioCategoria
+            onGuardar={guardarCategoria}
+            onCancelar={() => setModalCategoriaAbierto(false)}
           />
         </Modal>
       )}
