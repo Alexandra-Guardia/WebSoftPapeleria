@@ -13,7 +13,7 @@ class Historial(Base):
     __tablename__ = "tbl_historial"
 
     id_his: Mapped[int] = mapped_column(primary_key=True)
-    tabla: Mapped[str] = mapped_column(String(20))
+    tabla: Mapped[str] = mapped_column(String(50))
     id_registro: Mapped[int]
     accion: Mapped[str] = mapped_column(String(20))
     datos_anteriores: Mapped[str | None] = mapped_column(Text)
