@@ -4,12 +4,20 @@ from typing import TYPE_CHECKING, Optional
 from sqlalchemy import ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.database import Base
+from app.db.base import Base
 
 if TYPE_CHECKING:
-    from app.models.categoria import Categoria
-    from app.models.detalle_venta import DetalleVenta
-    from app.models.detalle_entrada import DetalleEntrada
+    from app.modules.gastos.models import DetalleEntrada
+    from app.modules.ventas.models import DetalleVenta
+
+
+class Categoria(Base):
+    __tablename__ = "tbl_categorias"
+
+    id_cat: Mapped[int] = mapped_column(primary_key=True)
+    nombre: Mapped[str] = mapped_column(String(100))
+
+    productos: Mapped[list["Producto"]] = relationship(back_populates="categoria")
 
 
 class Producto(Base):
@@ -26,4 +34,4 @@ class Producto(Base):
 
     categoria: Mapped[Optional["Categoria"]] = relationship(back_populates="productos")
     detalles_venta: Mapped[list["DetalleVenta"]] = relationship(back_populates="producto")
-    detalles_entrada: Mapped[list["DetalleEntrada"]] = relationship(back_populates="producto") 
+    detalles_entrada: Mapped[list["DetalleEntrada"]] = relationship(back_populates="producto")
