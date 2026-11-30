@@ -18,6 +18,7 @@ class UsuarioActual:
     id_usuario: int
     rol: str
     privilegios: frozenset[str]
+    jti: str
 
 
 def get_current_user(
@@ -40,7 +41,7 @@ def get_current_user(
         u = db.get(Usuario, int(payload["sub"]))
         if u is None or u.estado != "activo" or u.sesion != payload["jti"]:
             raise no_autorizado
-        return UsuarioActual(u.id_usuario, u.rol, frozenset(u.privilegios))
+        return UsuarioActual(u.id_usuario, u.rol, frozenset(u.privilegios), u.sesion)
 
 
 def get_db(
@@ -53,23 +54,12 @@ def get_db(
         yield db
 
 
-def requiere_privilegio_administrador(privilegio: str) -> Callable[..., UsuarioActual]:
+def requiere_privilegio(privilegio: str) -> Callable[..., UsuarioActual]:
     def verificar(
         usuario: UsuarioActual = Depends(get_current_user),
     ) -> UsuarioActual:
         if usuario.rol != "administrador" and privilegio not in usuario.privilegios:
             raise HTTPException(status_code=403, detail="Sin permiso, solo para administradores")
         return usuario
-
     return verificar
 
-
-def requiere_privilegio_vendedor(privilegio: str) -> Callable[..., UsuarioActual]:
-    def verificar(
-        usuario: UsuarioActual = Depends(get_current_user),
-    ) -> UsuarioActual:
-        if  privilegio not in usuario.privilegios:
-            raise HTTPException(status_code=403, detail="Sin permiso")
-        return usuario
-
-    return verificar
