@@ -23,7 +23,7 @@ def crear_token(id_usuario: int, jti: str) -> str:
     }
     return jwt.encode(
         payload,
-        settings.JWT_SECRET_KEY,
+        settings.JWT_SECRET_KEY.get_secret_value(),
         algorithm=settings.JWT_ALGORITHM,
     )
 
