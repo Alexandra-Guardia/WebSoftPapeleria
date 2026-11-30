@@ -9,13 +9,31 @@ import "./EntradaGastos.css";
 
 const COMPRA = "Compra de mercancía";
 const FILTROS = ["Todos", COMPRA, "Gasto general"];
+const CODIGO_GASTO = /^GAS-\d{16}$/;
+const CODIGO_COMPRA = /^E-\d{4}$/;
+
+const siguienteCodigo = (registros, tipo) => {
+  if (tipo === COMPRA) {
+    const numero =
+      registros
+        .filter((registro) => CODIGO_COMPRA.test(registro.codigo))
+        .reduce((max, registro) => Math.max(max, Number(registro.codigo.slice(2))), 0) + 1;
+    return `E-${String(numero).padStart(4, "0")}`;
+  }
+
+  const numero =
+    registros
+      .filter((registro) => CODIGO_GASTO.test(registro.codigo))
+      .reduce((max, registro) => Math.max(max, Number(registro.codigo.slice(4))), 0) + 1;
+  return `GAS-${String(numero).padStart(16, "0")}`;
+};
 
 /*son ejemplos, es para ver si funcionaba*/
 const registrosIniciales = [
-  { folio: "E-0006", fechaHora: "2026-11-23 10:30", tipo: COMPRA, concepto: "Cuaderno profesional, Lápiz HB", importe: 1850, registro: "Admin", estado: "Activo", productos: [{ id: 1, cantidad: 30, costo: 40, precioNuevo: 55 }, { id: 2, cantidad: 13, costo: 50, precioNuevo: 60 }] },
-  { folio: "G-0005", fechaHora: "2026-11-20 16:05", tipo: "Gasto general", concepto: "Pago de luz", importe: 640, registro: "Admin", estado: "Activo" },
-  { folio: "G-0004", fechaHora: "2026-11-15 09:12", tipo: "Gasto general", concepto: "Pago de internet", importe: 499, registro: "Vendedor", estado: "Activo" },
-  { folio: "G-0003", fechaHora: "2026-11-10 13:40", tipo: "Gasto general", concepto: "Pago duplicado de agua", importe: 200, registro: "Admin", estado: "Anulado" },
+  { codigo: "E-0006", fechaHora: "2026-11-23 10:30", tipo: COMPRA, concepto: "Cuaderno profesional, Lápiz HB", importe: 1850, registro: "Admin", estado: "Activo", productos: [{ id: 1, cantidad: 30, costo: 40, precioNuevo: 55 }, { id: 2, cantidad: 13, costo: 50, precioNuevo: 60 }] },
+  { codigo: "GAS-0000000000000005", fechaHora: "2026-11-20 16:05", tipo: "Gasto general", concepto: "Pago de luz", importe: 640, registro: "Admin", estado: "Activo" },
+  { codigo: "GAS-0000000000000004", fechaHora: "2026-11-15 09:12", tipo: "Gasto general", concepto: "Pago de internet", importe: 499, registro: "Vendedor", estado: "Activo" },
+  { codigo: "GAS-0000000000000003", fechaHora: "2026-11-10 13:40", tipo: "Gasto general", concepto: "Pago duplicado de agua", importe: 200, registro: "Admin", estado: "Anulado" },
 ];
 
 const productosEjemplo = [
@@ -42,10 +60,10 @@ export default function EntradaGastos() {
       .toFixed(2)
   );
 
-  const anularRegistro = (folio) => {
+  const anularRegistro = (codigo) => {
     setRegistros(
       registros.map((registro) =>
-      registro.folio === folio ? { ...registro, estado: "Anulado" } : registro
+        registro.codigo === codigo ? { ...registro, estado: "Anulado" } : registro
       )
     );
   };
@@ -55,8 +73,8 @@ export default function EntradaGastos() {
     setModalAbierto(true);
   };
 
-  const abrirEditar = (folio) => {
-    setRegistroEditando(registros.find((registro) => registro.folio === folio));
+  const abrirEditar = (codigo) => {
+    setRegistroEditando(registros.find((registro) => registro.codigo === codigo));
     setModalAbierto(true);
   };
 
@@ -69,7 +87,7 @@ export default function EntradaGastos() {
     if (registroEditando) {
       setRegistros(
         registros.map((registro) =>
-          registro.folio === registroEditando.folio
+          registro.codigo === registroEditando.codigo
             ? {
                 ...registro,
                 fechaHora: datos.fechaHora.replace("T", " "),
@@ -84,13 +102,9 @@ export default function EntradaGastos() {
       return;
     }
 
-    const numero =
-      registros.reduce((max, r) => Math.max(max, Number(r.folio.slice(2))), 0) + 1;
-    const prefijo = datos.tipo === COMPRA ? "E" : "G";
-
     setRegistros([
       {
-        folio: `${prefijo}-${String(numero).padStart(4, "0")}`,
+        codigo: siguienteCodigo(registros, datos.tipo),
         fechaHora: datos.fechaHora.replace("T", " "),
         tipo: datos.tipo,
         concepto: datos.concepto,

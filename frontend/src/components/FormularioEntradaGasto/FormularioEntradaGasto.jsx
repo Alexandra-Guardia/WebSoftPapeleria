@@ -227,8 +227,8 @@ export default function FormularioEntradaGasto({
     <form className="formulario-entrada-gasto" onSubmit={enviar}>
       <div className="formulario-entrada-gasto__datos">
         <label className="formulario-entrada-gasto__campo">
-          Folio
-          <input value={registro ? registro.folio : "Se asigna al guardar"} readOnly />
+          Código
+          <input value={registro ? registro.codigo : "Se asigna al guardar"} readOnly />
         </label>
         <label className="formulario-entrada-gasto__campo">
           Fecha y hora

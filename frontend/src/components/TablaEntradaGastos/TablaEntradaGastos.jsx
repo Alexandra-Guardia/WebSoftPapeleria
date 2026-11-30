@@ -11,7 +11,7 @@ export default function TablaEntradaGastos({
     <table className="tabla tabla-entradas-gastos">
       <thead>
         <tr>
-          <th>FOLIO</th>
+          <th>CÓDIGO</th>
           <th>FECHA Y HORA</th>
           <th>TIPO</th>
           <th>CONCEPTO</th>
@@ -27,10 +27,10 @@ export default function TablaEntradaGastos({
 
           return (
             <tr
-              key={registro.folio}
+              key={registro.codigo}
               className={anulado ? "tabla-entradas-gastos__fila--anulada" : ""}
             >
-              <td>{registro.folio}</td>
+              <td>{registro.codigo}</td>
               <td>{registro.fechaHora}</td>
               <td>{registro.tipo}</td>
               <td>{registro.concepto}</td>
@@ -50,12 +50,12 @@ export default function TablaEntradaGastos({
                     <BotonAccion
                       texto="Editar"
                       variante="verde"
-                      onClick={() => onEditar(registro.folio)}
+                      onClick={() => onEditar(registro.codigo)}
                     />
                     <BotonAccion
                       texto="Anular"
                       variante="naranja"
-                      onClick={() => onAnular(registro.folio)}
+                      onClick={() => onAnular(registro.codigo)}
                     />
                   </div>
                 )}
