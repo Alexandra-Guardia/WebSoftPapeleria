@@ -5,10 +5,12 @@ from sqlalchemy.orm import Session
 
 from app.modules.gastos import service
 from app.modules.gastos.schemas import GastoCreate, GastoFiltros, GastoOut, GastoPage
-from app.dependencies import get_current_user, get_db
+from app.dependencies import get_current_user, get_db, requiere_privilegio
 
 
-router = APIRouter(prefix="/api/gastos", tags=["gastos"])
+router = APIRouter(prefix="/api/gastos", tags=["gastos"], dependencies=[Depends(requiere_privilegio("entradas_gastos"))])
+
+escritura = [Depends(requiere_privilegio("entradas_gastos"))]
 
 @router.get("", response_model=GastoPage)
 def listar_gastos(
@@ -22,8 +24,7 @@ def listar_gastos(
 def obtener_gasto(id_gasto: int, db: Session = Depends(get_db)):
     return service.obtener_gasto(db, id_gasto)
 
-
-@router.post("", response_model=GastoOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=GastoOut, status_code=status.HTTP_201_CREATED, dependencies=escritura)
 def crear_gasto(
     datos: GastoCreate,
     db: Session = Depends(get_db),
