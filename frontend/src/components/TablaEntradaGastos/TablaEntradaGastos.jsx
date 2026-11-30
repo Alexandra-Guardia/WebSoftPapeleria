@@ -11,6 +11,7 @@ export default function TablaEntradaGastos({
     <table className="tabla tabla-entradas-gastos">
       <thead>
         <tr>
+          <th className="columna-id">ID</th>
           <th>CÓDIGO</th>
           <th>FECHA Y HORA</th>
           <th>TIPO</th>
@@ -30,6 +31,7 @@ export default function TablaEntradaGastos({
               key={registro.codigo}
               className={anulado ? "tabla-entradas-gastos__fila--anulada" : ""}
             >
+              <td className="columna-id">{registro.id}</td>
               <td>{registro.codigo}</td>
               <td>{registro.fechaHora}</td>
               <td>{registro.tipo}</td>

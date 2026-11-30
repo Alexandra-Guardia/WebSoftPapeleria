@@ -12,9 +12,9 @@ const FECHA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
 const FECHA_MINIMA = "2000-01-01";
 
 const ventasEjemplo = [
-  { codigo: "VEN-0000000000000001", productos: "Cuaderno x2", total: 50, fecha: "2026-01-01" },
-  { codigo: "VEN-0000000000000002", productos: "Lápiz x5", total: 25, fecha: "2026-01-02" },
-  { codigo: "VEN-0000000000000003", productos: "Folder x3, Pegamento x1", total: 40, fecha: "2026-01-15" },
+  { id: 1, codigo: "VEN-0000000000000001", productos: "Cuaderno x2", total: 50, fecha: "2026-01-01" },
+  { id: 2, codigo: "VEN-0000000000000002", productos: "Lápiz x5", total: 25, fecha: "2026-01-02" },
+  { id: 3, codigo: "VEN-0000000000000003", productos: "Folder x3, Pegamento x1", total: 40, fecha: "2026-01-15" },
 ];
 
 const gastosEjemplo = [

@@ -62,6 +62,11 @@ body {
   background: var(--fila-hover);
 }
 
+/* Columna con el id: se envía con los datos pero no se muestra */
+.columna-id {
+  display: none;
+}
+
 /* Botón de eliminar dentro de una tabla */
 .tabla__eliminar {
   background: none;

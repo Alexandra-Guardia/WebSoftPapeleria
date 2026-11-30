@@ -6,6 +6,7 @@ export default function TablaHistorial({ movimientos }) {
     <table className="tabla tabla-historial">
       <thead>
         <tr>
+          <th className="columna-id">ID</th>
           <th>FECHA Y HORA</th>
           <th>USUARIO</th>
           <th>ACCIÓN</th>
@@ -19,6 +20,7 @@ export default function TablaHistorial({ movimientos }) {
       <tbody>
         {movimientos.map((movimiento) => (
           <tr key={movimiento.id}>
+            <td className="columna-id">{movimiento.id}</td>
             <td>{movimiento.fechaHora}</td>
             <td>{movimiento.usuario}</td>
             <td>

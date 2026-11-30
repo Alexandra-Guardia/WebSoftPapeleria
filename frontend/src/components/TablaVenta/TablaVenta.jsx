@@ -6,6 +6,7 @@ export default function TablaVenta({ productos, onEliminar, onCambiarCantidad = 
     <table className="tabla tabla-venta">
       <thead>
         <tr>
+          <th className="columna-id">ID</th>
           <th>CÓDIGO</th>
           <th>PRODUCTO</th>
           <th>CANTIDAD</th>
@@ -17,6 +18,7 @@ export default function TablaVenta({ productos, onEliminar, onCambiarCantidad = 
       <tbody>
         {productos.map((producto) => (
           <tr key={producto.id}>
+            <td className="columna-id">{producto.id}</td>
             <td>{producto.codigo}</td>
             <td>{producto.nombre}</td>
             <td>

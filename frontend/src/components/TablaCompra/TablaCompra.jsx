@@ -10,6 +10,7 @@ export default function TablaCompra({
     <table className="tabla tabla-compra">
       <thead>
         <tr>
+          <th className="columna-id">ID</th>
           <th>PRODUCTO</th>
           <th>STOCK ACTUAL</th>
           <th>CANTIDAD COMPRADA</th>
@@ -23,6 +24,7 @@ export default function TablaCompra({
       <tbody>
         {productos.map((producto) => (
           <tr key={producto.id}>
+            <td className="columna-id">{producto.id}</td>
             <td>{producto.nombre}</td>
             <td>{producto.stock}</td>
             <td>

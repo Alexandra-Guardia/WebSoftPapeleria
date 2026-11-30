@@ -6,6 +6,7 @@ export default function TablaProductos({ productos, onEditar, onDesactivar }) {
     <table className="tabla tabla-productos">
       <thead>
         <tr>
+          <th className="columna-id">ID</th>
           <th>CÓDIGO</th>
           <th>PRODUCTO</th>
           <th>PRECIO $</th>
@@ -21,6 +22,7 @@ export default function TablaProductos({ productos, onEditar, onDesactivar }) {
             key={producto.id}
             className={stockBajo ? "tabla-productos__fila--bajo" : ""}
           >
+            <td className="columna-id">{producto.id}</td>
             <td>{producto.codigo}</td>
             <td>{producto.nombre}</td>
             <td>{producto.precio}</td>
