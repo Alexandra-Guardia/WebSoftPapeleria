@@ -118,12 +118,14 @@ export default function GestionProductos() {
       <div className="gestion-productos__acciones">
         <BotonAccion
           texto="Agregar producto"
-          variante="turquesa"
+          variante="azul"
+          activo={modalAbierto && !productoEditando}
           onClick={abrirAgregar}
         />
         <BotonAccion
           texto="Agregar categoría"
           variante="azul"
+          activo={modalCategoriaAbierto}
           onClick={() => setModalCategoriaAbierto(true)}
         />
       </div>

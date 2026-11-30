@@ -30,6 +30,12 @@
   color: #fff;
 }
 
+.boton-accion--azul:active,
+.boton-accion--activo {
+  background: var(--turquesa);
+  color: var(--verde);
+}
+
 .boton-accion:hover {
   opacity: 0.85;
   transform: translateY(-1px);
