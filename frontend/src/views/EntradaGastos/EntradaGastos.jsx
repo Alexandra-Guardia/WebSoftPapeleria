@@ -1,6 +1,7 @@
 import { useState } from "react";
 import EncabezadoPagina from "../../components/EncabezadoPagina";
 import BotonAccion from "../../components/BotonAccion";
+import Pestanas from "../../components/Pestanas";
 import TablaEntradaGastos from "../../components/TablaEntradaGastos";
 import TotalVenta from "../../components/TotalVenta";
 import Modal from "../../components/Modal";
@@ -122,17 +123,8 @@ export default function EntradaGastos() {
   return (
     <>
       <EncabezadoPagina titulo="Entradas y Gastos" />
+      <Pestanas opciones={FILTROS} activa={filtro} onCambiar={setFiltro} />
       <div className="entrada-gastos__barra">
-        <div className="entrada-gastos__filtros">
-          {FILTROS.map((opcion) => (
-            <BotonAccion
-              key={opcion}
-              texto={opcion}
-              variante={filtro === opcion ? "azul" : "turquesa"}
-              onClick={() => setFiltro(opcion)}
-            />
-          ))}
-        </div>
         <BotonAccion
           texto="Agregar registro"
           variante="verde"

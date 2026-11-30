@@ -88,7 +88,8 @@ export default function GestionUsuarios() {
         <>
           <BotonAccion
             texto="Agregar usuario"
-            variante="turquesa"
+            variante="azul"
+            activo={modalAbierto && !usuarioEditando}
             onClick={abrirAgregar}
           />
           <TablaUsuarios
