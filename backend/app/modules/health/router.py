@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.db.base import get_auth_db
+from app.db.session import get_auth_db
 
 router = APIRouter(prefix="/api", tags=["health"])
 
