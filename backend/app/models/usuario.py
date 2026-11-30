@@ -22,7 +22,7 @@ class Usuario(Base):
     estado: Mapped[str] = mapped_column(Enum("activo", "inactivo"), server_default="activo")
     sesion: Mapped[str | None] = mapped_column(String(100))
     rol: Mapped[str] = mapped_column(Enum("administrador", "vendedor"))
-    privilegios: Mapped[set[str]] = mapped_column(MutableSet.as_mutable(SET("productos", "ventas", "reportes", "entrada_gastos")), server_default="",)
+    privilegios: Mapped[set[str]] = mapped_column(MutableSet.as_mutable(SET("productos", "ventas", "reportes", "entradas_gastos")), server_default="",)
 
     historial: Mapped[list["Historial"]] = relationship(back_populates="usuario")
     ventas: Mapped[list["Venta"]] = relationship(back_populates="usuario")
