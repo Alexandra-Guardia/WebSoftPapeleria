@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 #Formatos:
 Estado = Literal["activo", "inactivo"]
 Rol = Literal["administrador", "vendedor"]
-Privilegio = Literal["productos", "ventas", "reportes", "entrada_gastos"]
+Privilegio = Literal["productos", "ventas", "reportes", "entradas_gastos"]
 
 Telefono = Annotated[str, Field(pattern=r"^9[0-9]{9}$")]
 Nombre = Annotated[str, Field(min_length=1, max_length=100)]
@@ -34,28 +34,17 @@ class UsuarioCreate(UsuarioBase):
 
 
 class UsuarioUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", regex_engine="python-re")
 
     telefono: Telefono | None = None
     password: Password | None = None
-    sesion: str | None = None
     nombre: Nombre | None = None
     estado: Estado | None = None
     rol: Rol | None = None
     privilegios: Privilegios | None = None
 
 
-    @field_validator("telefono", "nombre", "estado", "rol", "privilegios", "password", "sesion")
-    @classmethod
-    def rechazar_nulo(cls, valor):
-        if valor is None:
-            raise ValueError("Este campo no puede ser nulo")
-        return valor
-
-    @model_validator(mode="after")
-    def al_menos_un_campo(self):
-        if not self.model_fields_set:
-            raise ValueError("Debes enviar al menos un campo a actualizar")
+    @field_validator("telefono", "nombre", "estado", "rol", "privilegios", "password")
     @classmethod
     def rechazar_nulo(cls, valor):
         if valor is None:

@@ -4,13 +4,13 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.db.base import get_db
+from app.db.base import get_auth_db
 
 router = APIRouter(prefix="/api", tags=["health"])
 
 
 @router.get("/health")
-def health(db: Session = Depends(get_db)):
+def health(db: Session = Depends(get_auth_db)):
     try:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError:
