@@ -2,7 +2,6 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.routers import health
 from app.db import registry 
 from app.modules.auth.router import router as auth_router
 from app.modules.catalogo.router import router as catalogo_router
