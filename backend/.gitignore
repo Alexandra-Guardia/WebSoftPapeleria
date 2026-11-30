@@ -1,4 +1,28 @@
+#Entorno virtual
 venv/
+.venv/
+
+#Archivos generados por Python
 __pycache__/
-*.pyc
+*.py[cod]
+
+#Variables de entorno (contienen claves)
 .env
+.env.*
+!.env.example
+
+#Editor
+.vscode/
+.idea/
+
+#Pruebas y cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+#Registros
+*.log
+
+#Sistema operativo
+Thumbs.db
+.DS_Store
