@@ -1,0 +1,4 @@
+.gestion-productos__acciones {
+  display: flex;
+  gap: 8px;
+}

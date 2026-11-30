@@ -9,6 +9,7 @@ export default function TablaProductos({ productos, onEditar, onDesactivar }) {
           <th className="columna-id">ID</th>
           <th>CÓDIGO</th>
           <th>PRODUCTO</th>
+          <th>CATEGORÍA</th>
           <th>PRECIO $</th>
           <th>CANTIDAD</th>
           <th>ACCIONES</th>
@@ -25,6 +26,7 @@ export default function TablaProductos({ productos, onEditar, onDesactivar }) {
             <td className="columna-id">{producto.id}</td>
             <td>{producto.codigo}</td>
             <td>{producto.nombre}</td>
+            <td>{producto.categoria}</td>
             <td>{producto.precio}</td>
             <td>
               {producto.cantidad}

@@ -1,0 +1,35 @@
+.formulario-categoria {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formulario-categoria__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.formulario-categoria__campo input {
+  border: 2px solid var(--borde);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: var(--gris);
+}
+
+.formulario-categoria__error {
+  margin: 0;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--peligro);
+}
+
+.formulario-categoria__botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
