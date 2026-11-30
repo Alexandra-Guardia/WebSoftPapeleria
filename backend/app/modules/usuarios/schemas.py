@@ -28,7 +28,7 @@ class UsuarioBase(BaseModel):
 
 class UsuarioCreate(UsuarioBase):
     #Los patrones con (?=...) necesitan el motor de Python
-    model_config = ConfigDict(regex_engine="python-re")
+    model_config = ConfigDict(regex_engine="python-re", extra="forbid")
 
     password: Password
 
