@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import EncabezadoPagina from "../../components/EncabezadoPagina";
 import BotonAccion from "../../components/BotonAccion";
 import TablaProductos from "../../components/TablaProductos";
@@ -8,6 +8,14 @@ import BarraBusqueda from "../../components/BarraBusqueda";
 import DatoResumen from "../../components/DatoResumen";
 import Aviso from "../../components/Aviso";
 import FormularioCategoria from "../../components/FormularioCategoria";
+import {
+  listarProductos,
+  listarCategorias,
+  crearProducto,
+  actualizarProducto,
+  desactivarProducto as desactivarProductoApi,
+  crearCategoria,
+} from "../../api/inventario";
 import "./GestionProductos.css";
 
 const BUSQUEDA_VALIDA = /^[^\p{C}]+$/u;
@@ -16,32 +24,65 @@ const MAX_BUSQUEDA = 100;
 const sinAcentos = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-//info temporal mis amiguitos zentrixeros
-const productosIniciales = [
-  { id: 1, codigo: "CUA01-00001", nombre: "Cuaderno A5", categoria: "Libreta", cantidad: 10, cantidadMinima: 5, precio: 5.0, activo: true },
-  { id: 2, codigo: "LAP01-00001", nombre: "Lapicero Azul", categoria: "Lapicero", cantidad: 25, cantidadMinima: 5, precio: 1.5, activo: true },
-  { id: 3, codigo: "MAR01-00001", nombre: "Marcador Permanente", categoria: "Plumones", cantidad: 15, cantidadMinima: 5, precio: 2.75, activo: true },
-  { id: 4, codigo: "REG01-00001", nombre: "Regla 30 cm", categoria: "Medidas", cantidad: 3, cantidadMinima: 5, precio: 3.0, activo: true },
-];
+// Convierte lo que manda el backend a lo que ya usa la tabla
+const adaptarProducto = (p, cats) => ({
+  id: p.id_producto,
+  codigo: p.codigo,
+  nombre: p.nombre,
+  categoria: cats.find((c) => c.id_cat === p.id_cat)?.nombre ?? "",
+  cantidad: p.stock,
+  cantidadMinima: p.stockmin,
+  precio: Number(p.precio), // el backend lo manda como texto: "5.00"
+  activo: p.estado === "activo",
+});
 
 export default function GestionProductos() {
-  const [productos, setProductos] = useState(productosIniciales);
+  const [productos, setProductos] = useState([]);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [productoEditando, setProductoEditando] = useState(null);
   const [busqueda, setBusqueda] = useState("");
   const [terminoBusqueda, setTerminoBusqueda] = useState("");
   const [aviso, setAviso] = useState({ mensaje: "", tipo: "error" });
-  const [categorias, setCategorias] = useState(["Libreta", "Lapicero", "Plumones", "Medidas"]);
+  const [categorias, setCategorias] = useState([]); // [{ id_cat, nombre }]
   const [modalCategoriaAbierto, setModalCategoriaAbierto] = useState(false);
-  const productosActivos = productos.filter((producto) => producto.activo);
 
-  const productosVisibles = productosActivos.filter(
-    (producto) =>
-      producto.nombre.toLowerCase().includes(terminoBusqueda) ||
-      producto.codigo.toLowerCase().includes(terminoBusqueda)
-  );
+  // El formulario de producto solo necesita los nombres
+  const nombresCategorias = categorias.map((c) => c.nombre);
 
-  const buscarProducto = () => {
+  const mostrarError = (e) => setAviso({ mensaje: e.message, tipo: "error" });
+
+  // Pide los productos al backend (buscar se filtra en el servidor)
+  async function cargarProductos(texto = "", cats = categorias) {
+    const prods = await listarProductos({ limit: 100, buscar: texto });
+    setProductos(prods.map((p) => adaptarProducto(p, cats)));
+  }
+
+  // Recarga la tabla con el filtro actual; no lanza error hacia afuera
+  const recargar = async () => {
+    try {
+      await cargarProductos(terminoBusqueda);
+    } catch (e) {
+      mostrarError(e);
+    }
+  };
+
+  useEffect(() => {
+    async function cargar() {
+      try {
+        const [prods, cats] = await Promise.all([
+          listarProductos({ limit: 100 }),
+          listarCategorias(),
+        ]);
+        setCategorias(cats);
+        setProductos(prods.map((p) => adaptarProducto(p, cats)));
+      } catch (e) {
+        mostrarError(e);
+      }
+    }
+    cargar();
+  }, []);
+
+  const buscarProducto = async () => {
     const texto = busqueda.trim().replace(/\s+/g, " ");
 
     if (texto && (texto.length > MAX_BUSQUEDA || !BUSQUEDA_VALIDA.test(texto))) {
@@ -53,16 +94,23 @@ export default function GestionProductos() {
     }
 
     setBusqueda(texto);
-    setTerminoBusqueda(texto.toLowerCase());
+    setTerminoBusqueda(texto);
     setAviso({ mensaje: "", tipo: "error" });
+    try {
+      await cargarProductos(texto);
+    } catch (e) {
+      mostrarError(e);
+    }
   };
 
-  const desactivarProducto = (id) => {
-    setProductos(
-      productos.map((producto) =>
-        producto.id === id ? { ...producto, activo: false } : producto
-      )
-    );
+  const desactivarProducto = async (id) => {
+    try {
+      await desactivarProductoApi(id);
+      await recargar();
+      setAviso({ mensaje: "Producto desactivado.", tipo: "exito" });
+    } catch (e) {
+      mostrarError(e);
+    }
   };
 
   const abrirAgregar = () => {
@@ -80,31 +128,50 @@ export default function GestionProductos() {
     setProductoEditando(null);
   };
 
-  const guardarProducto = (datos) => {
+  // Sin try/catch a propósito: si falla, el error llega al formulario y él lo muestra
+  const guardarProducto = async (datos) => {
+    const id_cat =
+      categorias.find((c) => c.nombre === datos.categoria)?.id_cat ?? null;
+
     if (productoEditando) {
-      setProductos(
-        productos.map((producto) =>
-          producto.id === productoEditando.id
-            ? { ...producto, ...datos }
-            : producto
-        )
-      );
+      // PATCH solo acepta estos campos (codigo y nombre no se pueden cambiar)
+      await actualizarProducto(productoEditando.id, {
+        precio: datos.precio,
+        stock: datos.cantidad,
+        stockmin: datos.cantidadMinima,
+        id_cat,
+      });
     } else {
-      const nuevoId = productos.reduce((max, p) => Math.max(max, p.id), 0) + 1;
-      setProductos([...productos, { id: nuevoId, ...datos, activo: true }]);
+      await crearProducto({
+        codigo: datos.codigo,
+        nombre: datos.nombre,
+        precio: datos.precio,
+        stock: datos.cantidad,
+        stockmin: datos.cantidadMinima,
+        id_cat,
+      });
     }
+
     cerrarModal();
+    await recargar();
+    setAviso({ mensaje: "Producto guardado correctamente.", tipo: "exito" });
   };
 
-  const guardarCategoria = (nombre) => {
+  // Devuelve un texto si hay error (FormularioCategoria lo muestra)
+  const guardarCategoria = async (nombre) => {
     const repetida = categorias.some(
-      (categoria) => sinAcentos(categoria) === sinAcentos(nombre)
+      (c) => sinAcentos(c.nombre) === sinAcentos(nombre)
     );
     if (repetida) return "Esa categoría ya existe.";
 
-    setCategorias([...categorias, nombre]);
-    setModalCategoriaAbierto(false);
-    setAviso({ mensaje: "Categoría agregada correctamente.", tipo: "exito" });
+    try {
+      const nueva = await crearCategoria({ nombre }); // { id_cat, nombre }
+      setCategorias([...categorias, nueva]);
+      setModalCategoriaAbierto(false);
+      setAviso({ mensaje: "Categoría agregada correctamente.", tipo: "exito" });
+    } catch (e) {
+      return e.message;
+    }
   };
 
   return (
@@ -136,11 +203,11 @@ export default function GestionProductos() {
         onBuscar={buscarProducto}
       />
       <TablaProductos
-        productos={productosVisibles}
+        productos={productos}
         onEditar={abrirEditar}
         onDesactivar={desactivarProducto}
       />
-      <DatoResumen etiqueta="Productos encontrados" valor={productosVisibles.length} />
+      <DatoResumen etiqueta="Productos encontrados" valor={productos.length} />
 
       {modalAbierto && (
         <Modal
@@ -149,7 +216,7 @@ export default function GestionProductos() {
         >
           <FormularioProducto
             producto={productoEditando}
-            categorias={categorias}
+            categorias={nombresCategorias}
             onGuardar={guardarProducto}
             onCancelar={cerrarModal}
           />
