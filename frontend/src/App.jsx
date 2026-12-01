@@ -7,6 +7,7 @@ import GestionProductos from "./views/GestionProductos/GestionProductos";
 import EntradaGastos from "./views/EntradaGastos/EntradaGastos";
 import Login from "./views/Login/Login";
 import "./App.css";
+import {obtenerUsuario, cerrarSesion} from "./api/auth";
 
 export default function App() {
   const { pathname } = useLocation();
@@ -15,13 +16,23 @@ export default function App() {
   if (pathname === "/login") {
     return <Login />;
   }
+  if (!localStorage.getItem("token")) {
+    return <Navigate to="/login" replace />;
+  }
+  const salir = async () => {
+    try {
+      await cerrarSesion();
+    } finally {
+      navigate("/login", { replace: true });
+    }
+  };
 
   return (
     <div className="app">
       <MenuLateral
-        usuario="User"
+        usuario={obtenerUsuario()?.nombre ?? "User"}
         nombreNegocio="PAPELERÍA JAYA"
-        onCerrarSesion={() => navigate("/login")}
+        onCerrarSesion={salir}
       />
       <main className="app__contenido">
         <Routes>
