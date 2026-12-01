@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -30,8 +30,8 @@ class HistorialFiltros(BaseModel):  # query params del listado
     tabla: Tabla | None = None
     accion: Accion | None = None
     id_usuario: IdUsuario | None = None
-    desde: datetime | None = None
-    hasta: datetime | None = None
+    desde: date | None = None
+    hasta: date | None = None
     limit: int = Field(default=50, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
 
@@ -54,3 +54,10 @@ class HistorialOut(BaseModel):  #Response
     fecha: datetime | None
     ip: str | None
     id_usuario: int | None
+
+
+class HistorialPage(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    items: list[HistorialOut]

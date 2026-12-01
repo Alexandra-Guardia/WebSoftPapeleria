@@ -85,7 +85,7 @@ class GastoFiltros(BaseModel):  #query params del listado
     tipo: TipoFiltro | None = None
     desde: date | None = None
     hasta: date | None = None
-    limit: int = Field(default=50, ge=1, le=100)
+    limit: int = Field(default=10, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
@@ -107,3 +107,9 @@ class GastoOut(BaseModel):
     id_usuario: int | None
 
     detalles: list[DetalleEntradaOut]
+
+class GastoPage(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    items: list[GastoOut]

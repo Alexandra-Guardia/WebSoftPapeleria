@@ -50,7 +50,7 @@ class ProductoCreate(ProductoBase):
 class ProductoUpdate(BaseModel):
     """PATCH: todo opcional, pero ningún campo obligatorio puede ir en null."""
 
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     precio: Precio | None = None
     stock: Cantidad | None = None
@@ -71,6 +71,13 @@ class ProductoUpdate(BaseModel):
         if not self.model_fields_set:
             raise ValueError("Debes enviar al menos un campo a actualizar")
         return self
+
+class ProductosPaginacion(BaseModel):  #query params del listado
+    model_config = ConfigDict(extra="forbid")
+
+    limit: int = Field(default=10, ge=1, le=100)
+    offset: int = Field(default=0, ge=0)
+
 
 
 class ProductoOut(BaseModel):
