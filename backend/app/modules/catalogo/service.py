@@ -1,5 +1,6 @@
 from app.modules.catalogo.models import Producto, Categoria
 from app.modules.catalogo.schemas import ProductoCreate, ProductoUpdate, CategoriaCreate
+from app.modules.historial import service as historial
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, func
 from fastapi import HTTPException, status
@@ -15,7 +16,7 @@ def listar_categorias(db: Session, skip: int = 0, limit: int = 100, buscar: str 
         query = query.filter(Categoria.nombre.ilike(f"%{buscar.strip()}%"))
     return query.order_by(Categoria.nombre).offset(skip).limit(limit).all()
 
-def crear_categoria(db: Session, data: CategoriaCreate) -> Categoria:
+def crear_categoria(db: Session, data: CategoriaCreate, id_usuario: int, ip: str | None = None) -> Categoria:
     existe = (db.query(Categoria.id_cat).filter(func.lower(Categoria.nombre) == data.nombre.lower()).first())
     if existe:
         raise HTTPException(
@@ -27,6 +28,16 @@ def crear_categoria(db: Session, data: CategoriaCreate) -> Categoria:
     db.add(categoria)
 
     try:
+        db.flush()  # asigna id_cat
+        historial.registrar(
+            db,
+            tabla=Categoria.__tablename__,
+            id_registro=categoria.id_cat,
+            accion=historial.INSERTAR,
+            id_usuario=id_usuario,
+            ip=ip,
+            despues=data.model_dump(),
+        )
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -84,7 +95,7 @@ def obtener_producto(db: Session, busqueda: str, incluir_inactivos: bool = False
 
 
 #Crear producto
-def crear_producto(db: Session, data: ProductoCreate) -> Producto:
+def crear_producto(db: Session, data: ProductoCreate, id_usuario: int, ip: str | None = None) -> Producto:
     existente = (db.query(Producto).filter(or_(Producto.codigo == data.codigo, Producto.nombre == data.nombre)).first())
     
     if existente:
@@ -103,6 +114,16 @@ def crear_producto(db: Session, data: ProductoCreate) -> Producto:
     producto = Producto(**data.model_dump())
     db.add(producto)
     try:
+        db.flush()  # asigna id_producto; un duplicado puede fallar aquí
+        historial.registrar(
+            db,
+            tabla=Producto.__tablename__,
+            id_registro=producto.id_producto,
+            accion=historial.INSERTAR,
+            id_usuario=id_usuario,
+            ip=ip,
+            despues=data.model_dump(),
+        )
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -116,7 +137,11 @@ def crear_producto(db: Session, data: ProductoCreate) -> Producto:
 
 #Actualizar
 def actualizar_producto(
-    db: Session, producto_id: int, data: ProductoUpdate
+    db: Session,
+    producto_id: int,
+    data: ProductoUpdate,
+    id_usuario: int,
+    ip: str | None = None,
 ) -> Producto:
     producto = db.get(Producto, producto_id)  # sin filtrar estado: permite reactivar
     if producto is None:
@@ -133,9 +158,21 @@ def actualizar_producto(
             detail="La categoría indicada no existe",
         )
 
+    antes = {campo: getattr(producto, campo) for campo in cambios}
+
     for campo, valor in cambios.items():
         setattr(producto, campo, valor)
 
+    historial.registrar(
+        db,
+        tabla=Producto.__tablename__,
+        id_registro=producto_id,
+        accion=historial.ACTUALIZAR,
+        id_usuario=id_usuario,
+        ip=ip,
+        antes=antes,
+        despues=cambios,
+    )
     try:
         db.commit()
     except IntegrityError:
@@ -148,7 +185,7 @@ def actualizar_producto(
     return producto
 
 #Eliminar
-def eliminar_producto(db: Session, producto_id: int) -> None:
+def eliminar_producto(db: Session, producto_id: int, id_usuario: int, ip: str | None = None) -> None:
     producto = db.get(Producto, producto_id)
 
     if producto is None or producto.estado == "inactivo":
@@ -157,5 +194,16 @@ def eliminar_producto(db: Session, producto_id: int) -> None:
             detail="Producto no encontrado",
         )
 
+    antes = {"estado": producto.estado}
     producto.estado = "inactivo"
+    historial.registrar(
+        db,
+        tabla=Producto.__tablename__,
+        id_registro=producto_id,
+        accion=historial.ACTUALIZAR,
+        id_usuario=id_usuario,
+        ip=ip,
+        antes=antes,
+        despues={"estado": "inactivo"},
+    )
     db.commit()

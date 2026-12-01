@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.modules.catalogo.models import Producto
 from app.modules.gastos.models import DetalleEntrada, Gasto
 from app.modules.gastos.schemas import GastoCreate, GastoEntradaCreate, GastoFiltros
+from app.modules.historial import service as historial
 
 PREFIJOS = {"gasto": "GAS", "entrada": "ENT"}
 
@@ -74,7 +75,7 @@ def _cargar_productos(db: Session, datos: GastoEntradaCreate) -> dict[int, Produ
     return por_id
 
 
-def crear(db: Session, datos: GastoCreate, id_usuario: int) -> Gasto:
+def crear(db: Session, datos: GastoCreate, id_usuario: int, ip: str | None = None) -> Gasto:
     #codigo es NOT NULL y unique: temporal (20 chars) y se reemplaza al tener el id
     gasto = Gasto(
         codigo=f"TMP-{uuid4().hex[:16]}",
@@ -103,6 +104,20 @@ def crear(db: Session, datos: GastoCreate, id_usuario: int) -> Gasto:
         db.add(gasto)
         db.flush()  #genera id_gasto
         gasto.codigo = f"{PREFIJOS[datos.tipo]}-{gasto.id_gasto:06d}"
+        
+        historial.registrar(
+            db,
+            tabla=Gasto.__tablename__,
+            id_registro=gasto.id_gasto,
+            accion=historial.INSERTAR,
+            id_usuario=id_usuario,
+            ip=ip,
+            despues={
+                **datos.model_dump(),
+                "codigo": gasto.codigo,
+                "monto": gasto.monto,  # en una entrada lo calcula el servidor
+            },
+        )
         db.commit()
     except Exception:
         db.rollback()  
