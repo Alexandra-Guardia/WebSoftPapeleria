@@ -12,14 +12,14 @@ export async function api(ruta,{ method = 'GET', body } = {}) {
     });
     // fetch no lanza error con un 401 o 500 , hay que revisarlo     
     if (!res.ok) {
-        if (res.status === 401 && ruta !=="api/auth/login") {
+        if (res.status === 401 && ruta !=="/api/auth/login") {
             localStorage.removeItem('token');
             localStorage.removeItem('usuario');
             window.location.href = '/login';
         }
         const error = await res.json().catch(() => ({}));
-        const mensaje = Array.isArray(error.details) // error 422
-            ? error.details.map((e) => e.msg).join('. ')
+        const mensaje = Array.isArray(error.detail) // error 422
+            ? error.detail.map((e) => e.msg).join('. ')
             : error.detail;
         throw new Error(mensaje || `Error en la petición ${res.status}`);
     }
