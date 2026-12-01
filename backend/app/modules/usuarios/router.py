@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status, Request
 from sqlalchemy.orm import Session
 
 from app.dependencies import UsuarioActual, get_db, requiere_administrador
@@ -25,9 +25,15 @@ def obtener_usuario(id_usuario: int = Path(gt=0), db: Session = Depends(get_db))
 
 
 @router.post("", response_model=UsuarioOut, status_code=status.HTTP_201_CREATED)
-def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
+def crear_usuario(
+    datos: UsuarioCreate,
+    request: Request,
+    actual: UsuarioActual = Depends(requiere_administrador),
+    db: Session = Depends(get_db),
+):
+    ip = request.client.host if request.client else None
     try:
-        return service.crear(db, datos)
+        return service.crear(db, datos, actual.id_usuario, ip)
     except service.TelefonoDuplicado:
         raise TELEFONO_REPETIDO
 
@@ -35,12 +41,14 @@ def crear_usuario(datos: UsuarioCreate, db: Session = Depends(get_db)):
 @router.patch("/{id_usuario}", response_model=UsuarioOut)
 def actualizar_usuario(
     datos: UsuarioUpdate,
+    request: Request,
     id_usuario: int = Path(gt=0),
     actual: UsuarioActual = Depends(requiere_administrador),
     db: Session = Depends(get_db),
 ):
+    ip = request.client.host if request.client else None
     try:
-        return service.actualizar(db, id_usuario, datos, actual.id_usuario)
+        return service.actualizar(db, id_usuario, datos, actual.id_usuario, ip)
     except service.UsuarioNoEncontrado:
         raise NO_ENCONTRADO
     except service.TelefonoDuplicado:
