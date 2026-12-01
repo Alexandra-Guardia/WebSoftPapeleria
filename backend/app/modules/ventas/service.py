@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.modules.catalogo.models import Producto
 from app.modules.ventas.models import DetalleVenta, Venta
 from app.modules.ventas.schemas import VentaCreate, VentaFiltros
+from app.modules.historial import service as historial
 
 TOTAL_MAX = Decimal("99999999.99")  # límite de Numeric(10,2)
 
@@ -42,18 +43,32 @@ def obtener(db: Session, id_venta: int) -> Venta:
     return venta
 
 
-def crear(db: Session, datos: VentaCreate, id_usuario: int) -> Venta:
+def crear(
+    db: Session, datos: VentaCreate, id_usuario: int, ip: str | None = None
+) -> Venta:
     try:
         venta = _armar_venta(db, datos, id_usuario)
         db.add(venta)
-        db.flush()  # MySQL asigna id_venta, todavía sin confirmar
+        db.flush()  
         venta.codigo = f"VEN-{venta.id_venta:016d}"
         db.flush()
         id_venta = venta.id_venta
-        # shortcut: un interbloqueo de MySQL responde 500; reintentar si llega a ocurrir
+        historial.registrar(
+            db,
+            tabla=Venta.__tablename__,
+            id_registro=id_venta,
+            accion=historial.INSERTAR,
+            id_usuario=id_usuario,
+            ip=ip,
+            despues={
+                "codigo": venta.codigo,
+                "total": venta.total,
+                "detalles": [d.model_dump() for d in datos.detalles],
+            },
+        )
         db.commit()
     except Exception:
-        db.rollback()  # libera los bloqueos y no deja nada a medias
+        db.rollback()  
         raise
     return obtener(db, id_venta)
 

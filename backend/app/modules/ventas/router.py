@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status, Request
 from sqlalchemy.orm import Session
 
 from app.dependencies import UsuarioActual, get_db, requiere_privilegio
@@ -11,10 +11,16 @@ router = APIRouter(prefix="/api/ventas", tags=["ventas"])
 
 
 @router.post("", response_model=VentaOut, status_code=status.HTTP_201_CREATED)
-def crear_venta(datos: VentaCreate, actual: UsuarioActual = Depends(requiere_privilegio("ventas")), db: Session = Depends(get_db)):
+def crear_venta(
+    datos: VentaCreate,
+    request: Request,
+    actual: UsuarioActual = Depends(requiere_privilegio("ventas")),
+    db: Session = Depends(get_db),
+):
+    ip = request.client.host if request.client else None
     try:
         # El vendedor sale del token, no del cuerpo de la petición
-        return service.crear(db, datos, actual.id_usuario)
+        return service.crear(db, datos, actual.id_usuario, ip)
     except service.VentaRechazada as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error))
 
