@@ -3,24 +3,22 @@ import PanelMarca from "../../components/PanelMarca";
 import FormularioLogin from "../../components/FormularioLogin";
 import logo from "../../assets/logo-jaya.png";
 import "./Login.css";
+import { iniciarSesion } from "../../api/auth";
 
 const MODULOS = ["Ventas", "Inventario", "Reportes", "Usuarios"];
 
-// Datos solo para pruebas. Se reemplazan por el inicio de sesión del backend.
-const USUARIO_PRUEBA = { telefono: "9991234567", contrasena: "Prueba#2026" };
 
 export default function Login() {
     
     const navigate = useNavigate();
 
-    const ingresar = (datos) => {
-        if (
-            datos.telefono !== USUARIO_PRUEBA.telefono ||
-            datos.contrasena !== USUARIO_PRUEBA.contrasena
-        ) {
-            return "Teléfono o contraseña incorrectos.";
-        }
+    const ingresar = async (datos) => {
+      try {
+        await iniciarSesion(datos);
         navigate("/productos");
+      } catch (error) {
+        return error.message; // el formulario lo muestra
+      }
     };
 
   return (
