@@ -3,7 +3,7 @@ import { FaMobileAlt, FaLock } from "react-icons/fa";
 import CampoLogin from "../CampoLogin";
 import "./FormularioLogin.css";
 
-const vacio = { telefono: "", contrasena: "", recordar: true };
+const vacio = { telefono: "", password: "", recordar: true };
 
 export default function FormularioLogin({ onIngresar = () => {} }) {
   const [datos, setDatos] = useState(vacio);
@@ -21,7 +21,7 @@ export default function FormularioLogin({ onIngresar = () => {} }) {
     setDatos({ ...datos, recordar: !datos.recordar });
   };
 
-  const enviar = (e) => {
+  const enviar = async (e) => {// espera la respuesta del back el await
     e.preventDefault();
     if (datos.telefono === "") {
       setError("El teléfono es obligatorio.");
@@ -31,17 +31,17 @@ export default function FormularioLogin({ onIngresar = () => {} }) {
       setError("El teléfono debe tener 10 dígitos.");
       return;
     }
-    if (datos.contrasena.trim() === "") {
+    if (datos.password.trim() === "") {
       setError("La contraseña es obligatoria.");
       return;
     }
-    if (datos.contrasena.length > 20) {
+    if (datos.password.length > 20) {
       setError("La contraseña no puede tener más de 20 caracteres.");
       return;
     }
 
     setError("");
-    const mensaje = onIngresar(datos);
+    const mensaje = await onIngresar(datos);// espera la respuesta del back el await
     if (mensaje) {
       setError(mensaje);
     }
@@ -61,10 +61,10 @@ export default function FormularioLogin({ onIngresar = () => {} }) {
       />
       <CampoLogin
         icono={FaLock}
-        nombre="contrasena"
+        nombre="password"
         tipo="password"
         mostrable
-        valor={datos.contrasena}
+        valor={datos.password}
         placeholder="Contraseña"
         maxLength={20}
         autoComplete="current-password"
