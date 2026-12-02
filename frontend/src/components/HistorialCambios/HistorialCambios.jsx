@@ -1,23 +1,25 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import BarraFiltros from "../BarraFiltros";
 import FiltroSelect from "../FiltroSelect";
 import TablaHistorial from "../TablaHistorial";
 import DatoResumen from "../DatoResumen";
 import Aviso from "../Aviso";
+import Loading from "../Loading";
+import { listarUsuarios } from "../../api/usuarios";
+import { listarHistorial } from "../../api/historial";
 
 const FECHA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
 const FECHA_MINIMA = "2000-01-01";
 
-const USUARIOS = ["Todos", "Admin", "Vendedor"];
-const ACCIONES = ["Todas", "Insertó", "Actualizó"];
-const TABLAS = ["Todas", "Productos", "Ventas", "Usuarios", "Gastos"];
-
-const movimientosEjemplo = [
-  { id: 1, fechaHora: "2026-01-02 10:15", usuario: "Admin", accion: "Actualizó", tabla: "Productos", idRegistro: 3, datosAnteriores: "stock: 10", datosNuevos: "stock: 8", ip: "192.168.1.10" },
-  { id: 2, fechaHora: "2026-01-02 10:13", usuario: "Vendedor", accion: "Insertó", tabla: "Ventas", idRegistro: 2, datosAnteriores: "—", datosNuevos: "total: 25.00", ip: "192.168.1.21" },
-  { id: 3, fechaHora: "2026-01-02 09:48", usuario: "Admin", accion: "Actualizó", tabla: "Usuarios", idRegistro: 2, datosAnteriores: "estado: activo", datosNuevos: "estado: inactivo", ip: "192.168.1.10" },
-  { id: 4, fechaHora: "2026-01-01 18:02", usuario: "Admin", accion: "Insertó", tabla: "Gastos", idRegistro: 1, datosAnteriores: "—", datosNuevos: "monto: 40.00", ip: "192.168.1.10" },
-];
+// texto que ve el usuario -> valor que entiende el backend
+const ACCIONES = { Todas: null, Insertó: "insertar", Actualizó: "actualizar" };
+const TABLAS = {
+  Todas: null,
+  Productos: "tbl_producto",
+  Ventas: "tbl_venta",
+  Usuarios: "tbl_usuarios",
+  Gastos: "tbl_gasto",
+};
 
 export default function HistorialCambios() {
   const [fechaInicio, setFechaInicio] = useState("");
@@ -25,10 +27,33 @@ export default function HistorialCambios() {
   const [usuario, setUsuario] = useState("Todos");
   const [accion, setAccion] = useState("Todas");
   const [tabla, setTabla] = useState("Todas");
-  const [movimientos, setMovimientos] = useState(movimientosEjemplo);
+  const [usuarios, setUsuarios] = useState([]);
+  const [movimientos, setMovimientos] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [cargando, setCargando] = useState(true);
   const [aviso, setAviso] = useState({ mensaje: "", tipo: "error" });
 
   const fechaMaxima = new Date().toLocaleDateString("en-CA");
+
+  const consultar = async (filtros = {}) => {
+    setCargando(true);
+    try {
+      const resultado = await listarHistorial(filtros);
+      setMovimientos(resultado.items);
+      setTotal(resultado.total);
+    } catch (e) {
+      setAviso({ mensaje: e.message, tipo: "error" });
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  useEffect(() => {
+    listarUsuarios().then(setUsuarios).catch(() => {});
+    consultar();
+  }, []);
+
+  const nombreDe = (id) => usuarios.find((u) => u.id === id)?.nombre ?? id ?? "—";
 
   const filtrar = () => {
     const fechas = [fechaInicio, fechaFin].filter(Boolean);
@@ -53,19 +78,14 @@ export default function HistorialCambios() {
       return;
     }
 
-    setMovimientos(
-      movimientosEjemplo.filter((movimiento) => {
-        const fecha = movimiento.fechaHora.slice(0, 10);
-        return (
-          (!fechaInicio || fecha >= fechaInicio) &&
-          (!fechaFin || fecha <= fechaFin) &&
-          (usuario === "Todos" || movimiento.usuario === usuario) &&
-          (accion === "Todas" || movimiento.accion === accion) &&
-          (tabla === "Todas" || movimiento.tabla === tabla)
-        );
-      })
-    );
     setAviso({ mensaje: "", tipo: "error" });
+    consultar({
+      tabla: TABLAS[tabla],
+      accion: ACCIONES[accion],
+      id_usuario: usuarios.find((u) => u.nombre === usuario)?.id,
+      desde: fechaInicio,
+      hasta: fechaFin,
+    });
   };
 
   return (
@@ -85,12 +105,35 @@ export default function HistorialCambios() {
         onCambiarFin={setFechaFin}
         onGenerar={filtrar}
       >
-        <FiltroSelect etiqueta="Usuario" valor={usuario} opciones={USUARIOS} onCambiar={setUsuario} />
-        <FiltroSelect etiqueta="Acción" valor={accion} opciones={ACCIONES} onCambiar={setAccion} />
-        <FiltroSelect etiqueta="Tabla" valor={tabla} opciones={TABLAS} onCambiar={setTabla} />
+        <FiltroSelect
+          etiqueta="Usuario"
+          valor={usuario}
+          opciones={["Todos", ...usuarios.map((u) => u.nombre)]}
+          onCambiar={setUsuario}
+        />
+        <FiltroSelect
+          etiqueta="Acción"
+          valor={accion}
+          opciones={Object.keys(ACCIONES)}
+          onCambiar={setAccion}
+        />
+        <FiltroSelect
+          etiqueta="Tabla"
+          valor={tabla}
+          opciones={Object.keys(TABLAS)}
+          onCambiar={setTabla}
+        />
       </BarraFiltros>
-      <TablaHistorial movimientos={movimientos} />
-      <DatoResumen etiqueta="Total de movimientos" valor={movimientos.length} />
+
+      {cargando ? (
+        <Loading mensaje="Cargando historial..." />
+      ) : (
+        <TablaHistorial
+          movimientos={movimientos.map((m) => ({ ...m, usuario: nombreDe(m.idUsuario) }))}
+        />
+      )}
+
+      <DatoResumen etiqueta="Total de movimientos" valor={total} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import {FaBoxOpen, FaShoppingCart,FaFileInvoiceDollar,FaBook, FaUsers} from 'react-icons/fa';
 
 export const MODULOS = [
-    { texto: 'PRODUCTOS', ruta: '/productos', icono: FaBoxOpen,privilegios: 'productos' },
+    { texto: 'INVENTARIO', ruta: '/productos', icono: FaBoxOpen,privilegios: 'productos' },
     { texto: 'VENTAS', ruta: '/ventas', icono: FaShoppingCart, privilegios: 'ventas' },
     { texto: 'REPORTES', ruta: '/reportes', icono: FaBook, privilegios: 'reportes' },
     { texto: 'USUARIOS', ruta: '/usuarios', icono: FaUsers, soloadmin: true },
