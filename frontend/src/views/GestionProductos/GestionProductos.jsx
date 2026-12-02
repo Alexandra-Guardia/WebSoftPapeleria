@@ -8,6 +8,9 @@ import BarraBusqueda from "../../components/BarraBusqueda";
 import DatoResumen from "../../components/DatoResumen";
 import Aviso from "../../components/Aviso";
 import FormularioCategoria from "../../components/FormularioCategoria";
+
+import Loading from "../../components/Loading";
+
 import {
   listarProductos,
   listarCategorias,
@@ -45,6 +48,7 @@ export default function GestionProductos() {
   const [aviso, setAviso] = useState({ mensaje: "", tipo: "error" });
   const [categorias, setCategorias] = useState([]); // [{ id_cat, nombre }]
   const [modalCategoriaAbierto, setModalCategoriaAbierto] = useState(false);
+  const [cargando, setCargando] = useState(true);
 
   // El formulario de producto solo necesita los nombres
   const nombresCategorias = categorias.map((c) => c.nombre);
@@ -53,8 +57,13 @@ export default function GestionProductos() {
 
   // Pide los productos al backend (buscar se filtra en el servidor)
   async function cargarProductos(texto = "", cats = categorias) {
-    const prods = await listarProductos({ limit: 100, buscar: texto });
-    setProductos(prods.map((p) => adaptarProducto(p, cats)));
+    setCargando(true);
+    try {
+      const prods = await listarProductos({ limit: 100, buscar: texto });
+      setProductos(prods.map((p) => adaptarProducto(p, cats)));
+    } finally {
+      setCargando(false);
+    }
   }
 
   // Recarga la tabla con el filtro actual; no lanza error hacia afuera
@@ -77,6 +86,8 @@ export default function GestionProductos() {
         setProductos(prods.map((p) => adaptarProducto(p, cats)));
       } catch (e) {
         mostrarError(e);
+      } finally {
+        setCargando(false);
       }
     }
     cargar();
@@ -202,12 +213,18 @@ export default function GestionProductos() {
         onCambiar={setBusqueda}
         onBuscar={buscarProducto}
       />
-      <TablaProductos
-        productos={productos}
-        onEditar={abrirEditar}
-        onDesactivar={desactivarProducto}
-      />
-      <DatoResumen etiqueta="Productos encontrados" valor={productos.length} />
+      {cargando ? (
+        <Loading />
+      ) : (
+        <>
+          <TablaProductos
+            productos={productos}
+            onEditar={abrirEditar}
+            onDesactivar={desactivarProducto}
+          />
+          <DatoResumen etiqueta="Productos encontrados" valor={productos.length} />
+        </>
+      )}
 
       {modalAbierto && (
         <Modal
